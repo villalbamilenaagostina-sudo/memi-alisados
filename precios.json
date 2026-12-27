@@ -1,5 +1,5 @@
 {
-  "precios": { "Corto": 21000, "Medio": 25000, "Largo": 30000 },
+  "precios": { "Corto": 35000, "Medio": 38000, "Largo": 43000 },
   "recargoMinimo": 2000,
   "promos": [
     { "activa": true, "nombre": "Promo Fiestas", "precio": 20000, "largos": ["Corto", "Medio", "Largo"], "hasta": "2026-12-31" },
