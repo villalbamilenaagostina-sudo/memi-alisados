@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://memi-alisados.netlify.app/sitemap.xml
