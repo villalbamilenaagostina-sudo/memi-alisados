@@ -1,6 +1,6 @@
 {
   "precios": {
-    "alisado": { "Corto": 21000, "Medio": 25000, "Largo": 30000 },
+    "alisado": { "Corto": 35000, "Medio": 38000, "Largo": 43000 },
     "nutricion": { "Corto": 20000, "Medio": 28000, "Largo": 28000 }
   },
   "recargoMinimo": 2000,
