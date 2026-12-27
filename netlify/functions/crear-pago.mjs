@@ -1,17 +1,16 @@
-const PRECIOS = { Corto: 21000, Medio: 25000, Largo: 30000 };
-
 export default async (req) => {
   if (req.method !== "POST") return new Response("Método no permitido", { status: 405 });
   const token = process.env.MP_ACCESS_TOKEN;
   if (!token) return Response.json({ error: "Falta MP_ACCESS_TOKEN" }, { status: 500 });
   const { largo, tipo } = await req.json().catch(() => ({}));
-  if (!Object.hasOwn(PRECIOS, largo) || !["sena", "total"].includes(tipo))
+  // Precios y promos salen de precios.json, el mismo archivo que usa la web
+  const cfg = await fetch(new URL("/precios.json", req.url)).then(r => r.json()).catch(() => null);
+  if (!cfg) return Response.json({ error: "No pude leer precios.json" }, { status: 500 });
+  if (!Object.hasOwn(cfg.precios, largo) || !["sena", "total"].includes(tipo))
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
-
-  // El monto se calcula en el servidor para que nadie lo pueda cambiar
-  const promo = Date.now() < Date.parse("2027-01-01T00:00:00-03:00");
-  const total = promo ? 20000 : PRECIOS[largo];
-  const monto = tipo === "total" ? total : total / 2;
+  const vigente = p => p.activa && (!p.hasta || Date.now() <= Date.parse(p.hasta + "T23:59:59-03:00"));
+  const total = Math.min(cfg.precios[largo], ...cfg.promos.filter(p => vigente(p) && p.largos.includes(largo)).map(p => p.precio));
+  const monto = tipo === "total" ? total : Math.round(total / 2);
   const sitio = new URL(req.url).origin;
 
   const r = await fetch("https://api.mercadopago.com/checkout/preferences", {
