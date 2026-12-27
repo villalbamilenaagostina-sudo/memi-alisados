@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memi_alisados | Alisados en Ezpeleta y a domicilio</title>
 <meta name="claude:search" content="Página de Memi_alisados, un servicio de alisado de pelo. Muestra antes y después, precios por largo, promo, requisitos y pedido de turno por WhatsApp. Incluye medios de pago y preguntas frecuentes. Diseño claro en tonos rosa.">
-<meta name="description" content="Alisados con brillo y menos frizz. Mirá resultados reales y precios, y pedí tu turno por WhatsApp. En local o a domicilio.">
+<meta name="description" content="Alisados, nutrición y reparación del pelo en Ezpeleta. Mirá resultados reales y precios, y pedí tu turno por WhatsApp. En local o a domicilio.">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff7fa;--soft:#ffe3ee;--ink:#33202b;--acc:#b81e62;--vio:#8a4bb0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -36,6 +36,7 @@ details{padding:10px 0;border-bottom:1px solid var(--soft)}summary{font-weight:7
 [hidden]{display:none!important}
 dialog{width:min(96vw,760px);height:90dvh;border:0;border-radius:20px;padding:10px}dialog[open]{display:flex;flex-direction:column;gap:8px}iframe{flex:1;width:100%;border:0}
 #cartel{height:auto;max-width:520px;text-align:center;padding:32px 20px;border:5px solid var(--acc);font-size:1.25rem}#cartel h2{font-size:3rem;color:var(--acc)}
+h3{text-align:center;color:var(--vio);font-size:1.3rem;margin:22px 0 12px}
 :focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 </style>
 </head>
@@ -43,7 +44,7 @@ dialog{width:min(96vw,760px);height:90dvh;border:0;border-radius:20px;padding:10
 <header class="wrap hero centro">
 <p class="marca">♕ Memi_alisados</p>
 <h1>Tu pelo liso y con brillo ♡</h1>
-<p>Alisados con menos frizz, en mi local o a domicilio si estás cerca.</p>
+<p>Alisados, nutrición y reparación, en mi local de Ezpeleta o a domicilio si estás cerca.</p>
 <img src="img/hero.jpg" width="720" height="900" alt="Pelo largo oscuro, liso y brillante después del alisado">
 <a class="btn" href="#turno">Pedir mi turno</a>
 </header>
@@ -95,6 +96,7 @@ dialog{width:min(96vw,760px);height:90dvh;border:0;border-radius:20px;padding:10
 <label>Dónde<select id="lugar"><option>En el local</option><option>A domicilio</option></select></label>
 <label id="cajabarrio" hidden>Barrio<input id="barrio"></label>
 <p id="direccion">📍 <a href="https://www.google.com/maps/search/?api=1&query=Calle+4+2143+Ezpeleta" target="_blank" rel="noopener">Calle 4 2143, Ezpeleta</a></p>
+<label>Servicio<select id="servicio"><option value="alisado">Alisado</option><option value="nutricion">Nutrición y reparación</option></select></label>
 <label>Largo del pelo<select id="largo"><option>Corto</option><option selected>Medio</option><option>Largo</option></select></label>
 <div id="agenda" class="centro" hidden><p>Primero elegí un horario libre y después enviame tus datos.</p><p><button class="btn" type="button" id="abrir">Ver horarios libres</button></p></div>
 <div id="cuando">
@@ -113,7 +115,7 @@ dialog{width:min(96vw,760px);height:90dvh;border:0;border-radius:20px;padding:10
 <section class="wrap">
 <h2>Preguntas frecuentes</h2>
 <div class="caja">
-<details><summary>¿Cuánto sale?</summary><p>Depende del largo: mirá la sección Precios. A domicilio se suma un recargo según la distancia, desde <span class="recargo">$2.000</span>.</p></details>
+<details><summary>¿Cuánto sale?</summary><p>Depende del servicio y del largo: mirá la sección Precios. A domicilio se suma un recargo según la distancia, desde <span class="recargo">$2.000</span>.</p></details>
 <details><summary>¿Cómo reservo mi turno?</summary><p>Elegís un horario libre en la agenda, me enviás tus datos por WhatsApp y abonás una seña del 50% del total.</p></details>
 <details><summary>¿Sirve para pelo teñido?</summary><p>Contame qué color o tratamiento tiene tu pelo y lo evaluamos antes de aplicar nada.</p></details>
 <details><summary>¿Cuánto dura?</summary><p>Varía según tu pelo, la cantidad de lavados y los productos que uses después.</p></details>
@@ -134,19 +136,20 @@ $("dia").min = hoy.toISOString().slice(0, 10);
 let CFG = null;
 const pesos = n => "$" + n.toLocaleString("es-AR");
 const vigente = p => p.activa && (!p.hasta || Date.now() <= Date.parse(p.hasta + "T23:59:59-03:00"));
-const precioDe = largo => Math.min(CFG.precios[largo], ...CFG.promos.filter(p => vigente(p) && p.largos.includes(largo)).map(p => p.precio));
+const SERVICIOS = { alisado: "Alisado", nutricion: "Nutrición y reparación" };
+const precioDe = (servicio, largo) => Math.min(CFG.precios[servicio][largo], ...CFG.promos.filter(p => vigente(p) && (p.servicio || "alisado") === servicio && p.largos.includes(largo)).map(p => p.precio));
 function sena() {
   if (!CFG) return;
-  const total = precioDe($("largo").value);
+  const total = precioDe($("servicio").value, $("largo").value);
   $("sena").textContent = pesos($("pagar").value === "total" ? total : Math.round(total / 2));
 }
 const tag = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; };
 const caja = (clase, ...partes) => { const d = tag("div", ""); d.className = clase; d.append(...partes); return d; };
 fetch("/precios.json", { cache: "no-cache" }).then(r => r.json()).then(c => {
   CFG = c;
-  const nombres = { Corto: "Alisado corto", Medio: "Alisado largo medio", Largo: "Alisado largo" };
-  $("lista").replaceChildren(...Object.keys(nombres).map(k => caja("caja precio", nombres[k], tag("b", pesos(c.precios[k])))));
-  $("promos").replaceChildren(...c.promos.filter(vigente).map(p => caja("caja promo", p.nombre + " ♡ alisado por", tag("strong", pesos(p.precio)),
+  const nombres = { Corto: "Corto", Medio: "Largo medio", Largo: "Largo" };
+  $("lista").replaceChildren(...Object.keys(SERVICIOS).flatMap(s => [tag("h3", SERVICIOS[s]), ...Object.keys(nombres).map(k => caja("caja precio", nombres[k], tag("b", pesos(c.precios[s][k]))))]));
+  $("promos").replaceChildren(...c.promos.filter(vigente).map(p => caja("caja promo", p.nombre + " ♡ " + SERVICIOS[p.servicio || "alisado"] + " por", tag("strong", pesos(p.precio)),
     p.largos.length === 3 ? "Para cualquier largo" : "Largo: " + p.largos.join(", "),
     p.hasta ? " · Hasta el " + p.hasta.split("-").reverse().join("/") : "")));
   document.querySelectorAll(".recargo").forEach(e => e.textContent = pesos(c.recargoMinimo));
@@ -156,6 +159,7 @@ const lugar = () => { const local = $("lugar").value === "En el local"; $("cajab
 $("lugar").addEventListener("change", lugar);
 lugar();
 $("largo").addEventListener("change", sena);
+$("servicio").addEventListener("change", sena);
 $("pagar").addEventListener("change", sena);
 sena();
 $("abrir").addEventListener("click", () => {
@@ -166,7 +170,7 @@ $("abrir").addEventListener("click", () => {
 $("mp").addEventListener("click", async () => {
   $("mp").disabled = true; $("sinmp").textContent = "Abriendo Mercado Pago…";
   try {
-    const r = await fetch("/api/crear-pago", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ largo: $("largo").value, tipo: $("pagar").value }) });
+    const r = await fetch("/api/crear-pago", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ servicio: $("servicio").value, largo: $("largo").value, tipo: $("pagar").value }) });
     const d = await r.json();
     if (!d.url) throw new Error();
     location.href = d.url;
@@ -183,10 +187,22 @@ const AVISOS = {
 };
 if (Object.hasOwn(AVISOS, vuelta)) {
   [$("ct").textContent, $("cp").textContent] = AVISOS[vuelta];
-  $("cw").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(vuelta === "ok" ? "Hola, ya hice el pago de mi alisado." : "Hola, tuve un problema con el pago de mi alisado.")}`;
+  $("cw").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(vuelta === "ok" ? "Hola, ya hice el pago de mi turno." : "Hola, tuve un problema con el pago de mi turno.")}`;
   $("cartel").showModal();
   history.replaceState(null, "", location.pathname);
 }
+if (AGENDA) { $("agenda").hidden = false; $("afuera").href = AGENDA; $("cuando").hidden = true; }
+$("enviar").addEventListener("click", e => {
+  const nombre = $("nombre").value.trim();
+  const falta = !WHATSAPP ? "Falta cargar el número de WhatsApp del negocio." : !nombre || (!AGENDA && !$("dia").value) ? "Completá tu nombre y el día." : "";
+  $("aviso").textContent = falta;
+  if (falta) { e.preventDefault(); return; }
+  const msg = `Hola, soy ${nombre}. Quiero un turno de ${$("servicio").selectedOptions[0].text}.
+${$("lugar").value === "En el local" ? "Lugar: en el local (Calle 4 2143, Ezpeleta)" : "Lugar: a domicilio\nBarrio: " + ($("barrio").value || "-")}
+Largo: ${$("largo").value}
+Turno: ${AGENDA ? "ya lo elegí en la agenda" : $("dia").value.split("-").reverse().join("/") + " a las " + $("hora").value}`;
+  $("enviar").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+});
 </script>
 </body>
 </html>
