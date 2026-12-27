@@ -164,7 +164,7 @@ const tag = (t, x) => { const e = document.createElement(t); e.textContent = x; 
 const caja = (clase, ...partes) => { const d = tag("div", ""); d.className = clase; d.append(...partes); return d; };
 fetch("/precios.json", { cache: "no-cache" }).then(r => r.json()).then(c => {
   CFG = c;
-  const nombres = { Corto: "Corto", Medio: "medio", Largo: "Largo" };
+  const nombres = { Corto: "Corto", Medio: "Medio", Largo: "Largo" };
   $("lista").replaceChildren(...Object.keys(SERVICIOS).flatMap(s => [tag("h3", SERVICIOS[s]), ...Object.keys(nombres).map(k => caja("caja precio", nombres[k], tag("b", pesos(c.precios[s][k]))))]));
   $("promos").replaceChildren(...c.promos.filter(vigente).map(p => caja("caja promo", p.nombre + " ♡ " + SERVICIOS[p.servicio || "alisado"] + " por", tag("strong", pesos(p.precio)),
     p.largos.length === 3 ? "Para cualquier largo" : "Largo: " + p.largos.join(", "),
