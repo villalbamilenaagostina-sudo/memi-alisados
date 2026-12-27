@@ -5,7 +5,7 @@
   },
   "recargoMinimo": 2000,
   "promos": [
-    { "activa": true, "servicio": "alisado", "nombre": "Promo Fiestas", "precio": 20000, "largos": ["Corto", "Medio", "Largo"], "hasta": "2026-12-31" },
+    { "activa": false, "servicio": "alisado", "nombre": "Promo Fiestas", "precio": 20000, "largos": ["Corto", "Medio", "Largo"], "hasta": "2026-12-31" },
     { "activa": false, "servicio": "nutricion", "nombre": "Promo de ejemplo", "precio": 25000, "largos": ["Medio"], "hasta": "" }
   ]
 }
